@@ -1,13 +1,22 @@
-/* Home: display type with size-specific tracking, grouped reading lists */
+/* Home: full-viewport centered hero, scroll rail, grouped reading lists */
 
 .hero {
-  padding: 1.5rem 0 2.75rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  min-height: calc(100vh - 7.5rem);
+  min-height: calc(100svh - 7.5rem);
+  padding: 2rem 0 4.5rem;
+  text-align: center;
   border-bottom: 1px solid var(--border);
 }
 
 .hero-title {
-  margin: 0 0 1rem;
-  max-width: min(12ch, 100%);
+  margin: 0;
+  max-width: min(14ch, 100%);
   color: var(--fg);
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 7vw, 5.25rem);
@@ -15,6 +24,31 @@
   letter-spacing: -0.025em;
   line-height: 1.02;
   text-wrap: balance;
+}
+
+.hero-tagline {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  letter-spacing: -0.008em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Hero pieces start hidden only when JS will animate them (data-reveal-ready
+   is set synchronously in <head>), so no-JS/reduced-motion keep them visible. */
+[data-reveal-ready] .hero-title,
+[data-reveal-ready] .hero-tagline,
+[data-reveal-ready] .hero-media img,
+[data-reveal-ready] .scroll-cue {
+  opacity: 0;
+}
+
+.bio {
+  padding: 3.25rem 0 2.75rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .hero-bio {
@@ -54,29 +88,184 @@
   }
 }
 
-/* Hero grid: intro copy + photo. Text leads, photo anchors — same path in/out, no extra motion. */
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 2rem;
-  align-items: center;
-}
-
+/* Hero photo: centered anchor; parallax lives on the figure, entrance on the img */
 .hero-media {
   margin: 0;
-  min-width: 0;
 }
 
 .hero-media img {
   display: block;
-  width: 100%;
+  width: min(380px, 78vw);
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: 50% 50%;
+  object-position: 50% 40%;
   border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   background: var(--card);
+}
+
+/* Scroll cue: gentle drift invites the first scroll; fades out via JS once scrolling */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  margin-left: -14px;
+  display: block;
+  color: var(--muted);
+  opacity: 0.85;
+  transition: color var(--duration-instant) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scroll-cue:hover {
+    color: var(--accent);
+  }
+}
+
+.scroll-cue__arrow {
+  display: block;
+  width: 28px;
+  height: 28px;
+  animation: cue-drift 1.7s var(--ease-out, cubic-bezier(0.25, 1, 0.5, 1)) infinite;
+}
+
+@keyframes cue-drift {
+  0%,
+  100% {
+    transform: translateY(-3px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+/* ── Scroll rail: fixed progress spine tying hero → sections → bottom ── */
+.scroll-track {
+  position: fixed;
+  left: clamp(12px, 2.4vw, 34px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: min(56vh, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0; /* JS fades it in */
+}
+
+.scroll-track__svg {
+  width: 40px;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.scroll-track__path {
+  fill: none;
+  stroke: var(--border);
+}
+
+.scroll-track__glow {
+  fill: none;
+}
+
+.scroll-track__node {
+  fill: var(--canvas);
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.35s var(--ease-out), stroke 0.35s var(--ease-out),
+    opacity 0.35s var(--ease-out), transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.scroll-track__node.is-active {
+  fill: var(--accent);
+  stroke: var(--accent);
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.scroll-track__cursor {
+  fill: var(--accent);
+}
+
+.scroll-track__halo {
+  fill: var(--accent);
+  opacity: 0.16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rail-halo 2.4s ease-in-out infinite;
+}
+
+@keyframes rail-halo {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.06;
+    transform: scale(1.45);
+  }
+}
+
+.scroll-track__pct {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  .scroll-track {
+    display: none;
+  }
+}
+
+/* No-JS / reduced motion: rail reads as a static ornament */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-track {
+    opacity: 0.9;
+  }
+
+  .scroll-track__node {
+    opacity: 0.8;
+  }
+
+  .scroll-track__glow {
+    opacity: 0.75;
+  }
+
+  .scroll-cue__arrow {
+    animation: none;
+  }
+
+  .scroll-track__halo {
+    animation: none;
+  }
+}
+
+html:not([data-reveal-ready]) .scroll-track {
+  opacity: 0.9;
+}
+
+html:not([data-reveal-ready]) .scroll-track__pct {
+  display: none;
+}
+
+html:not([data-reveal-ready]) .scroll-track__node {
+  opacity: 0.8;
 }
 
 .reading {
@@ -261,22 +450,21 @@
 
 @media (max-width: 600px) {
   .hero {
-    padding-top: 1rem;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  .hero-media {
-    order: -1;
-    max-width: 28rem;
+    gap: 1.3rem;
+    padding-bottom: 4rem;
   }
 
   .hero-title {
-    font-size: clamp(2rem, 10vw, 2.6rem);
+    font-size: clamp(2.2rem, 10vw, 3rem);
     letter-spacing: -0.02em;
+  }
+
+  .hero-media img {
+    width: min(320px, 84vw);
+  }
+
+  .bio {
+    padding-top: 2.5rem;
   }
 
   .reading-row {

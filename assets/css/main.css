@@ -194,6 +194,7 @@ main {
   flex: 1;
   min-width: 0;
   padding-inline: clamp(0.25rem, 2vw, 1rem);
+  position: relative;
 }
 
 a {
@@ -686,25 +687,7 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   }
 }
 
-.hero,
-.reading,
-.papers-preview,
-.articles-preview,
-.conferences-preview {
-  animation: rise var(--duration-settle) var(--spring) both;
-}
-
-.papers-preview {
-  animation-delay: 60ms;
-}
-
-.articles-preview {
-  animation-delay: 120ms;
-}
-
-.conferences-preview {
-  animation-delay: 180ms;
-}
+/* Home sections animate in via scroll-animations.js (bidirectional); no CSS entrance here. */
 
 /* ── Small screens ─────────────────────────────────────────────────────── */
 
