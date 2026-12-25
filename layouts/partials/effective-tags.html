@@ -1,0 +1,14 @@
+{{ $item := .item }}
+{{ $tags := .tags | default slice }}
+{{ if not (partial "is-reading.html" $item) }}
+  {{ $hasRead := false }}
+  {{ range $tags }}
+    {{ if eq (. | lower) "read" }}
+      {{ $hasRead = true }}
+    {{ end }}
+  {{ end }}
+  {{ if not $hasRead }}
+    {{ $tags = $tags | append "read" }}
+  {{ end }}
+{{ end }}
+{{ return $tags }}

@@ -15,7 +15,8 @@
       {{ with .year }}<span class="paper-card-year">{{ . }}</span>{{ end }}
     </p>
   {{ end }}
-  {{ with .topics }}
+  {{ $tags := partial "effective-tags.html" (dict "item" . "tags" (.topics | default slice)) }}
+  {{ with $tags }}
     <ul class="paper-topics">
       {{ range . }}
         <li class="paper-topic">{{ . }}</li>

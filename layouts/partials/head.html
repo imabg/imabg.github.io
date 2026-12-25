@@ -11,6 +11,12 @@
   }
 })();
 </script>
+<script>
+(function (d, w) {
+  if (!w.matchMedia || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  d.documentElement.dataset.revealReady = 'true';
+})(document, window);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">

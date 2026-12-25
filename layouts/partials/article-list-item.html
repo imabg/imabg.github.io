@@ -7,7 +7,8 @@
       <time class="article-card-date" datetime="{{ .Format "2006-01-02" }}">{{ .Format "02-01-2006" }}</time>
     </p>
   {{ end }}
-  {{ with .Params.tags }}
+  {{ $tags := partial "effective-tags.html" (dict "item" . "tags" (.Params.tags | default slice)) }}
+  {{ with $tags }}
     <ul class="article-topics">
       {{ range . }}
         <li class="article-topic">{{ . }}</li>

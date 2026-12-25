@@ -22,5 +22,17 @@
       {{ $nav = $nav | minify | fingerprint }}
     {{ end }}
     <script src="{{ $nav.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $nav.Data.Integrity }}"{{ end }}></script>
+
+    {{ $anime := resources.Get "js/anime.min.js" }}
+    {{ if hugo.IsProduction }}
+      {{ $anime = $anime | fingerprint }}
+    {{ end }}
+    <script src="{{ $anime.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $anime.Data.Integrity }}"{{ end }}></script>
+
+    {{ $scrollAnim := resources.Get "js/scroll-animations.js" }}
+    {{ if hugo.IsProduction }}
+      {{ $scrollAnim = $scrollAnim | minify | fingerprint }}
+    {{ end }}
+    <script src="{{ $scrollAnim.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $scrollAnim.Data.Integrity }}"{{ end }}></script>
   </body>
 </html>

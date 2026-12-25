@@ -1,13 +1,21 @@
-/* Home: display type with size-specific tracking, grouped reading lists */
+/* Home: view-first hero (name → big photo → details), scroll hint, reading lists */
 
 .hero {
-  padding: 1.5rem 0 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  min-height: calc(100vh - 7.5rem);
+  min-height: calc(100svh - 7.5rem);
+  padding: 1.5rem 0 3.5rem;
+  text-align: center;
   border-bottom: 1px solid var(--border);
 }
 
 .hero-title {
-  margin: 0 0 1rem;
-  max-width: min(12ch, 100%);
+  margin: 0;
+  max-width: min(14ch, 100%);
   color: var(--fg);
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 7vw, 5.25rem);
@@ -17,8 +25,32 @@
   text-wrap: balance;
 }
 
+.hero-tagline {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  letter-spacing: -0.008em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Hero pieces start hidden only when JS will animate them (data-reveal-ready
+   is set synchronously in <head>), so no-JS/reduced-motion keep them visible. */
+[data-reveal-ready] .hero-title,
+[data-reveal-ready] .hero-tagline,
+[data-reveal-ready] .hero-media img,
+[data-reveal-ready] .hero-bio,
+[data-reveal-ready] .scroll-hint {
+  opacity: 0;
+}
+
+/* Details sit inside the hero so the visitor reads them before scrolling */
 .hero-bio {
   max-width: 37rem;
+  margin-inline: auto;
+  text-align: left;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -54,29 +86,84 @@
   }
 }
 
-/* Hero grid: intro copy + photo. Text leads, photo anchors — same path in/out, no extra motion. */
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 2rem;
-  align-items: center;
-}
-
+/* Hero photo: big and central; JS fades it away once scrolling starts */
 .hero-media {
   margin: 0;
-  min-width: 0;
 }
 
 .hero-media img {
   display: block;
-  width: 100%;
+  width: min(560px, 86vw);
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: 68% 22%;
+  object-position: 50% 40%;
   border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   background: var(--card);
+}
+
+/* Scroll hint: fixed drifting chevron that stays until the page bottom; JS
+   fades it out when there is nothing left to scroll. JS-only affordance. */
+.scroll-hint {
+  display: none; /* hidden without JS */
+}
+
+html[data-reveal-ready] .scroll-hint {
+  display: grid;
+}
+
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  margin-left: -22px;
+  z-index: 9;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--toolbar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scroll-hint:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.scroll-hint__arrow {
+  width: 22px;
+  height: 22px;
+  animation: hint-drift 1.6s ease-in-out infinite;
+}
+
+@keyframes hint-drift {
+  0%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint__arrow {
+    animation: none;
+  }
 }
 
 .reading {
@@ -261,22 +348,17 @@
 
 @media (max-width: 600px) {
   .hero {
-    padding-top: 1rem;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  .hero-media {
-    order: -1;
-    max-width: 28rem;
+    gap: 1.2rem;
+    padding-bottom: 3rem;
   }
 
   .hero-title {
-    font-size: clamp(2rem, 10vw, 2.6rem);
+    font-size: clamp(2.2rem, 10vw, 3rem);
     letter-spacing: -0.02em;
+  }
+
+  .hero-media img {
+    width: min(420px, 90vw);
   }
 
   .reading-row {
