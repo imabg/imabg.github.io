@@ -1,15 +1,14 @@
-/* Home: full-viewport centered hero, scroll rail, grouped reading lists */
+/* Home: view-first hero (name → big photo → details), scroll hint, reading lists */
 
 .hero {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
+  gap: 1.4rem;
   min-height: calc(100vh - 7.5rem);
   min-height: calc(100svh - 7.5rem);
-  padding: 2rem 0 4.5rem;
+  padding: 1.5rem 0 3.5rem;
   text-align: center;
   border-bottom: 1px solid var(--border);
 }
@@ -42,17 +41,16 @@
 [data-reveal-ready] .hero-title,
 [data-reveal-ready] .hero-tagline,
 [data-reveal-ready] .hero-media img,
-[data-reveal-ready] .scroll-cue {
+[data-reveal-ready] .hero-bio,
+[data-reveal-ready] .scroll-hint {
   opacity: 0;
 }
 
-.bio {
-  padding: 3.25rem 0 2.75rem;
-  scroll-margin-top: 5.5rem;
-}
-
+/* Details sit inside the hero so the visitor reads them before scrolling */
 .hero-bio {
   max-width: 37rem;
+  margin-inline: auto;
+  text-align: left;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -88,14 +86,14 @@
   }
 }
 
-/* Hero photo: centered anchor; parallax lives on the figure, entrance on the img */
+/* Hero photo: big and central; JS fades it away once scrolling starts */
 .hero-media {
   margin: 0;
 }
 
 .hero-media img {
   display: block;
-  width: min(380px, 78vw);
+  width: min(560px, 86vw);
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
@@ -105,167 +103,67 @@
   background: var(--card);
 }
 
-/* Scroll cue: gentle drift invites the first scroll; fades out via JS once scrolling */
-.scroll-cue {
-  position: absolute;
+/* Scroll hint: fixed drifting chevron that stays until the page bottom; JS
+   fades it out when there is nothing left to scroll. JS-only affordance. */
+.scroll-hint {
+  display: none; /* hidden without JS */
+}
+
+html[data-reveal-ready] .scroll-hint {
+  display: grid;
+}
+
+.scroll-hint {
+  position: fixed;
   left: 50%;
-  bottom: 1.25rem;
-  margin-left: -14px;
-  display: block;
+  bottom: 1.1rem;
+  margin-left: -22px;
+  z-index: 9;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--toolbar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--muted);
-  opacity: 0.85;
-  transition: color var(--duration-instant) var(--ease-out);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .scroll-cue:hover {
+  .scroll-hint:hover {
     color: var(--accent);
+    border-color: var(--accent);
   }
 }
 
-.scroll-cue__arrow {
-  display: block;
-  width: 28px;
-  height: 28px;
-  animation: cue-drift 1.7s var(--ease-out, cubic-bezier(0.25, 1, 0.5, 1)) infinite;
+.scroll-hint__arrow {
+  width: 22px;
+  height: 22px;
+  animation: hint-drift 1.6s ease-in-out infinite;
 }
 
-@keyframes cue-drift {
+@keyframes hint-drift {
   0%,
   100% {
-    transform: translateY(-3px);
-    opacity: 0.55;
+    transform: translateY(-2px);
+    opacity: 0.6;
   }
   50% {
-    transform: translateY(4px);
+    transform: translateY(3px);
     opacity: 1;
   }
 }
 
-/* ── Scroll rail: fixed progress spine tying hero → sections → bottom ── */
-.scroll-track {
-  position: fixed;
-  left: clamp(12px, 2.4vw, 34px);
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-  height: min(56vh, 440px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0; /* JS fades it in */
-}
-
-.scroll-track__svg {
-  width: 40px;
-  height: 100%;
-  overflow: visible;
-  display: block;
-}
-
-.scroll-track__path {
-  fill: none;
-  stroke: var(--border);
-}
-
-.scroll-track__glow {
-  fill: none;
-}
-
-.scroll-track__node {
-  fill: var(--canvas);
-  stroke: var(--muted);
-  stroke-width: 1.4;
-  opacity: 0.55;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: fill 0.35s var(--ease-out), stroke 0.35s var(--ease-out),
-    opacity 0.35s var(--ease-out), transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.scroll-track__node.is-active {
-  fill: var(--accent);
-  stroke: var(--accent);
-  opacity: 1;
-  transform: scale(1.3);
-}
-
-.scroll-track__cursor {
-  fill: var(--accent);
-}
-
-.scroll-track__halo {
-  fill: var(--accent);
-  opacity: 0.16;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rail-halo 2.4s ease-in-out infinite;
-}
-
-@keyframes rail-halo {
-  0%,
-  100% {
-    opacity: 0.18;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.06;
-    transform: scale(1.45);
-  }
-}
-
-.scroll-track__pct {
-  margin: 0;
-  font-family: var(--font-ui);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 1100px) {
-  .scroll-track {
-    display: none;
-  }
-}
-
-/* No-JS / reduced motion: rail reads as a static ornament */
 @media (prefers-reduced-motion: reduce) {
-  .scroll-track {
-    opacity: 0.9;
-  }
-
-  .scroll-track__node {
-    opacity: 0.8;
-  }
-
-  .scroll-track__glow {
-    opacity: 0.75;
-  }
-
-  .scroll-cue__arrow {
+  .scroll-hint__arrow {
     animation: none;
   }
-
-  .scroll-track__halo {
-    animation: none;
-  }
-}
-
-html:not([data-reveal-ready]) .scroll-track {
-  opacity: 0.9;
-}
-
-html:not([data-reveal-ready]) .scroll-track__pct {
-  display: none;
-}
-
-html:not([data-reveal-ready]) .scroll-track__node {
-  opacity: 0.8;
 }
 
 .reading {
@@ -450,8 +348,8 @@ html:not([data-reveal-ready]) .scroll-track__node {
 
 @media (max-width: 600px) {
   .hero {
-    gap: 1.3rem;
-    padding-bottom: 4rem;
+    gap: 1.2rem;
+    padding-bottom: 3rem;
   }
 
   .hero-title {
@@ -460,11 +358,7 @@ html:not([data-reveal-ready]) .scroll-track__node {
   }
 
   .hero-media img {
-    width: min(320px, 84vw);
-  }
-
-  .bio {
-    padding-top: 2.5rem;
+    width: min(420px, 90vw);
   }
 
   .reading-row {
