@@ -1,0 +1,20 @@
+{{ $item := . }}
+{{ $itemTitle := "" }}
+{{ if $item.Title }}
+  {{ $itemTitle = $item.Title | lower }}
+{{ else }}
+  {{ $itemTitle = $item.title | default "" | lower }}
+{{ end }}
+
+{{ $isReading := false }}
+{{ with site.Data.reading }}
+  {{ with .items }}
+    {{ range . }}
+      {{ $readingTitle := .title | default "" | lower }}
+      {{ if eq $readingTitle $itemTitle }}
+        {{ $isReading = true }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $isReading }}

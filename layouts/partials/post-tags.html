@@ -1,8 +1,14 @@
-{{ with .GetTerms "tags" }}
+{{ $tagTerms := .GetTerms "tags" }}
+{{ $isReading := partial "is-reading.html" . }}
+{{ if or $tagTerms (not $isReading) }}
   <span class="post-tags">
-    {{- range $i, $tag := . -}}
+    {{- range $i, $tag := $tagTerms -}}
       {{- if $i }}, {{ end -}}
       <a class="hashtag" href="{{ $tag.RelPermalink }}">#{{ $tag.Name | lower }}</a>
+    {{- end -}}
+    {{- if and $tagTerms (not $isReading) }}, {{ end -}}
+    {{- if not $isReading -}}
+      <span class="hashtag">#read</span>
     {{- end -}}
   </span>
 {{ end }}

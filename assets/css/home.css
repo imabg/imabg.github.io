@@ -73,7 +73,7 @@
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: 68% 22%;
+  object-position: 50% 50%;
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   background: var(--card);
