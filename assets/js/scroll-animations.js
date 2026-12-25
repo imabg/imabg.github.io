@@ -97,10 +97,10 @@
       var vh = window.innerHeight;
 
       if (heroMedia) {
-        var p = Math.min(1, window.scrollY / (vh * 0.35));
+        var p = Math.min(1, window.scrollY / (vh * 0.4));
         heroMedia.style.transform =
-          'translateY(' + -40 * p + 'px) scale(' + (1 + 0.08 * p) + ')';
-        heroMedia.style.opacity = String(Math.max(0, 1 - p * 1.6));
+          'translateY(' + -50 * p + 'px) scale(' + (1 + 0.22 * p) + ')';
+        heroMedia.style.opacity = String(Math.max(0, 1 - p * 1.05));
       }
 
       if (hint && hintReady) {
@@ -145,8 +145,13 @@
       el.style.transform = '';
     }
 
+    // anime v3: complete callbacks get the instance — resolved elements live in
+    // anim.animatables[i].target (there is NO anim.targets; touching it throws
+    // and kills anime's shared RAF ticker, freezing every animation).
     function finishAnim(anim) {
-      anim.targets.forEach(clearInline);
+      (anim.animatables || []).forEach(function (a) {
+        clearInline(a.target);
+      });
     }
 
     function hideSection(section) {
@@ -223,15 +228,22 @@
       var sectionIO = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
-            var s = entry.target;
-            if (entry.isIntersecting) {
-              if (shown.has(s)) return;
-              shown.add(s);
-              // On first pass, leave already-visible sections alone (no load flash).
-              if (initialized) showSection(s);
-            } else {
-              if (shown.has(s)) shown.delete(s);
-              hideSection(s);
+            try {
+              var s = entry.target;
+              if (entry.isIntersecting) {
+                if (shown.has(s)) return;
+                shown.add(s);
+                // On first pass, leave already-visible sections alone (no load flash).
+                if (initialized) showSection(s);
+              } else {
+                if (shown.has(s)) shown.delete(s);
+                hideSection(s);
+              }
+            } catch (err) {
+              // Never let one section break the others — unstick it visibly.
+              clearInline(entry.target);
+              $$('.paper-card, .article-card, .conference-card, .reading-row, .more, h2, .section-lead', entry.target).forEach(clearInline);
+              if (window.console && console.warn) console.warn('[scroll-animations]', err);
             }
           });
         },
