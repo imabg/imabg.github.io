@@ -29,10 +29,10 @@
     {{ end }}
     <script src="{{ $anime.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $anime.Data.Integrity }}"{{ end }}></script>
 
-    {{ $reveal := resources.Get "js/reveal.js" }}
+    {{ $scrollAnim := resources.Get "js/scroll-animations.js" }}
     {{ if hugo.IsProduction }}
-      {{ $reveal = $reveal | minify | fingerprint }}
+      {{ $scrollAnim = $scrollAnim | minify | fingerprint }}
     {{ end }}
-    <script src="{{ $reveal.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $reveal.Data.Integrity }}"{{ end }}></script>
+    <script src="{{ $scrollAnim.RelPermalink }}" defer{{ if hugo.IsProduction }} integrity="{{ $scrollAnim.Data.Integrity }}"{{ end }}></script>
   </body>
 </html>

@@ -17,17 +17,6 @@
   d.documentElement.dataset.revealReady = 'true';
 })(document, window);
 </script>
-<style>
-  [data-reveal-ready] .paper-card,
-  [data-reveal-ready] .article-card,
-  [data-reveal-ready] .conference-card,
-  [data-reveal-ready] .reading-row,
-  [data-reveal-ready] .tags-index > li,
-  [data-reveal-ready] .tag-group {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
